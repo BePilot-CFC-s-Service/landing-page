@@ -1,16 +1,60 @@
-:root {
-  /* Paleta definida */
-  --color-white: #FFFFFF;
-  --color-lilac-light: #A8B0FF;
-  --color-blue-medium: #8B95E1;
-  --color-blue-purple: #6D7AC4;
-  --color-blue-deep: #505FA6;
-  --color-blue-dark: #324488;
-  --color-black: #000000;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
-  /* Variáveis de layout */
-  --max-width: 1200px;
-  --font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+:root {
+  /* === TOKENS CANÔNICOS BEPILOT (Master Design v4.1 — Clean Drivo Progression) === */
+  --bp-navy: #0D1830;
+  --bp-navy-elevated: #15213F;
+  --bp-deep: #324488;
+  --bp-dark: #505FA6;
+  --bp-mid: #6D7AC4;
+  --bp-light: #8B95E1;
+  --bp-lightest: #EEF2FF;
+  --bp-surface: #F7F9FC;
+  --bp-bg: #F4F6FF;
+  --bp-paper: #F8FAFC;
+  --bp-white: #FFFFFF;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-on-dark: #FFFFFF;
+  --text-muted-on-dark: #CBD5E1;
+
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-dark: rgba(255, 255, 255, 0.14);
+
+  --success: #15803D;
+  --success-bg: #ECFDF5;
+  --warning: #B45309;
+  --warning-bg: #FFFBEB;
+  --danger: #B91C1C;
+  --danger-bg: #FEF2F2;
+
+  /* Aliases de compatibilidade legada */
+  --color-white: var(--bp-white);
+  --color-lilac-light: #A8B0FF;
+  --color-blue-medium: var(--bp-light);
+  --color-blue-purple: var(--bp-mid);
+  --color-blue-deep: var(--bp-dark);
+  --color-blue-dark: var(--bp-deep);
+  --color-black: var(--text-primary);
+
+  /* Layout, Tipografia, Espaçamento Generoso e Sombras Suaves */
+  --max-width: 1120px;
+  --section-py: clamp(4.25rem, 7vw, 6.25rem);
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(13, 24, 48, 0.04);
+  --shadow-md: 0 10px 30px rgba(13, 24, 48, 0.06);
+  --shadow-lg: 0 20px 50px rgba(13, 24, 48, 0.1);
 }
 
 * {
@@ -18,23 +62,26 @@
   margin: 0;
   padding: 0;
   scroll-behavior: smooth;
-  
 }
 
 body {
   font-family: var(--font-family);
-  background-color: var(--color-white);
-  color: var(--color-black);
-  line-height: 1.5;
+  background-color: var(--bp-white);
+  color: var(--text-primary);
+  line-height: 1.6;
   width: 100%;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
-h3 {
-  line-height: 1.1;
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.16;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -42,9 +89,30 @@ a {
   color: inherit;
 }
 
-button {
-  cursor: pointer;
-  border: none;
+button,
+input,
+select,
+textarea {
   font-family: inherit;
-  transition: all 0.3s ease;
+}
+
+/* Acessibilidade de foco visível (WCAG AA) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--bp-deep);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

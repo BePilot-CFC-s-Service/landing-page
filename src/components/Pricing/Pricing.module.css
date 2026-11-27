@@ -1,268 +1,354 @@
-/* Definição das Variáveis Globais para este escopo */
-.pageWrapper {
-  --color-white: #FFFFFF;
-  --color-lilac-light: #A8B0FF;
-  --color-blue-medium: #8B95E1;
-  --color-blue-purple: #6D7AC4;
-  --color-blue-deep: #505FA6;
-  --color-blue-dark: #324488;
-  --color-black: #000000;
-
-  /* Variáveis de Layout e Utilitários */
-  --bg-color: #F8F9FD;
-  --card-border: #E0E4F5;
-  --max-width: 1200px;
-  --radius-lg: 16px;
-  --radius-md: 8px;
-  --transition: all 0.3s ease;
-
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-/* Estrutura Principal */
-.mainContent {
-  flex: 1;
-  background-color: var(--bg-color);
-}
-
 .pricingSection {
-  padding: 5rem 1.5rem;
+    background: var(--bp-surface);
+    padding: var(--section-py) 0;
 }
 
 .container {
-  max-width: var(--max-width);
-  margin: 0 auto;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 1.5rem;
 }
 
-/* Cabeçalho da Seção */
 .sectionHeader {
-  text-align: left;
-  margin-bottom: 4rem;
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
+    max-width: 660px;
+    margin: 0 auto 3rem;
+    text-align: center;
 }
 
-.title {
-  color: var(--color-blue-dark);
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  letter-spacing: -0.02em;
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--bp-deep);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
 }
 
-.subtitle {
-  color: var(--color-blue-purple);
-  font-size: 1.125rem;
-  line-height: 1.6;
+.heading {
+    font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+    color: var(--bp-navy);
+    margin-bottom: 0.85rem;
 }
 
-/* Grid Layout (Responsividade Moderna) */
-.gridWrapper {
-  display: grid;
-  /* Cria colunas responsivas automaticamente, min 300px ou fração */
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  align-items: start;
-  /* Alinha cartões ao topo se tiverem alturas diferentes */
+.subheading {
+    font-size: 1.04rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
 }
 
-/* Cartão Base */
-.card {
-  background: var(--color-white);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  padding: 2.5rem 2rem;
-  position: relative;
-  transition: var(--transition);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  /* Garante que todos tenham a mesma altura visual */
+.calculatorCard {
+    background: var(--bp-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    box-shadow: var(--shadow-md);
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    align-items: start;
 }
 
-.card:hover {
-  border-color: var(--color-blue-medium);
-  box-shadow: 0 12px 32px rgba(50, 68, 136, 0.08);
-  transform: translateY(-5px);
-}
-
-/* Cartão Destaque (Instrutor) */
-.highlightCard {
-  border: 2px solid var(--color-blue-medium);
-  background: linear-gradient(to bottom, #FFFFFF, #FBFBFF);
-  box-shadow: 0 8px 24px rgba(139, 149, 225, 0.2);
-  z-index: 1;
-}
-
-/* Badge (Etiqueta "Mais Popular") */
-.badge {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--color-blue-deep);
-  color: var(--color-white);
-  padding: 6px 16px;
-  border-radius: 50px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  box-shadow: 0 4px 10px rgba(50, 95, 166, 0.2);
-}
-
-/* Conteúdo do Cartão */
-.cardHeader {
-  text-align: center;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid #F0F2FA;
-  padding-bottom: 2rem;
-}
-
-.iconWrapper {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background-color: #EEF0FF;
-  /* Um tom ultra leve baseado no azul */
-  color: var(--color-blue-deep);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 1.5rem;
-}
-
-.cardTitle {
-  color: var(--color-blue-dark);
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-}
-
-.priceContainer {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px;
-}
-
-.currency {
-  font-size: 2.25rem;
-  font-weight: 800;
-  color: var(--color-black);
-}
-
-.period {
-  font-size: 0.95rem;
-  color: var(--color-blue-purple);
-  font-weight: 500;
-}
-
-/* Lista de Funcionalidades */
-.featuresList {
-  list-style: none;
-  margin: 0 0 2.5rem 0;
-  padding: 0;
-  flex-grow: 1;
-  /* Empurra o botão para o final do card */
-}
-
-.featuresList li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 1rem;
-  color: #555;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.checkIcon {
-  color: var(--color-blue-deep);
-  flex-shrink: 0;
-  /* Impede que o ícone encolha se o texto for longo */
-  margin-top: 2px;
-}
-
-/* Botões */
-.btnOutline,
-.btnPrimary {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  padding: 0.875rem 1.5rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  text-decoration: none;
-  transition: var(--transition);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.btnOutline {
-  background-color: transparent;
-  border: 2px solid var(--color-blue-medium);
-  color: var(--color-blue-deep);
-}
-
-.btnOutline:hover {
-  background-color: #F0F2FF;
-  border-color: var(--color-blue-deep);
-}
-
-.btnPrimary {
-  background-color: var(--color-blue-deep);
-  border: 2px solid var(--color-blue-deep);
-  color: var(--color-white);
-  box-shadow: 0 4px 12px rgba(80, 95, 166, 0.3);
-}
-
-.btnPrimary:hover {
-  background-color: var(--color-blue-dark);
-  border-color: var(--color-blue-dark);
-  box-shadow: 0 6px 16px rgba(50, 68, 136, 0.4);
-}
-
-/* ================= RESPONSIVE ================= */
-
-@media (max-width: 1150px) {
-  .title {
-    font-size: 2rem;
-  }
-
-  /* No Desktop, o card central cresce um pouco para dar destaque, mas sem quebrar o layout */
-  .highlightCard {
-    transform: scale(1.05);
-    z-index: 2;
-  }
-
-  .highlightCard:hover {
-    transform: scale(1.08);
-  }
-
-
-  /* Remove o efeito de escala no mobile para evitar overflow horizontal */
-  .highlightCard {
-    transform: none;
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .highlightCard:hover {
-    transform: translateY(-5px);
-  }
-
-  .container {
-    max-width: 100%;
+.calcControls {
     display: flex;
     flex-direction: column;
+    gap: 1.65rem;
+}
+
+.controlGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.groupLabel {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--bp-navy);
+}
+
+.pillsRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pillBtn {
+    padding: 0.62rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bp-white);
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.pillBtn:hover {
+    border-color: var(--bp-deep);
+    color: var(--bp-deep);
+}
+
+.pillActive {
+    background: var(--bp-deep);
+    color: var(--bp-white);
+    border-color: var(--bp-deep);
+}
+
+.pillActive:hover {
+    color: var(--bp-white);
+}
+
+.selectField {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bp-surface);
+    color: var(--text-primary);
+    font-size: 0.94rem;
+    font-weight: 500;
+}
+
+.sliderTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.lessonBadge {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--bp-deep);
+    background: var(--bp-lightest);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+}
+
+.rangeInput {
+    width: 100%;
+    accent-color: var(--bp-deep);
+    cursor: pointer;
+    height: 6px;
+}
+
+.presetRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.15rem;
+}
+
+.presetBtn {
+    padding: 0.38rem 0.8rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bp-surface);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.presetBtn:hover {
+    border-color: var(--bp-light);
+    color: var(--bp-deep);
+}
+
+.presetActive {
+    background: var(--bp-lightest);
+    border-color: var(--bp-deep);
+    color: var(--bp-deep);
+}
+
+.infoNote,
+.warnNote {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-top: 0.25rem;
+}
+
+.infoNote {
+    background: var(--bp-lightest);
+    color: var(--bp-deep);
+}
+
+.warnNote {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.infoNote svg,
+.warnNote svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.priceTierGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+}
+
+.tierBtn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bp-surface);
+    border-radius: var(--radius-md);
+    padding: 0.8rem 0.65rem;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    transition: all 0.16s ease;
+}
+
+.tierBtn:hover {
+    border-color: var(--bp-light);
+}
+
+.tierBtn strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--bp-navy);
+}
+
+.tierBtn span {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+}
+
+.tierActive {
+    background: var(--bp-lightest);
+    border-color: var(--bp-deep);
+}
+
+.tierActive strong {
+    color: var(--bp-deep);
+}
+
+.disclaimerNote {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+/* Recibo em 2 Blocos */
+.calcReceipt {
+    background: var(--bp-navy);
+    color: var(--bp-white);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.receiptBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border-dark);
+}
+
+.blockTitle {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9EB2FF;
+}
+
+.receiptLine {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted-on-dark);
+}
+
+.receiptLine strong {
+    color: var(--bp-white);
+    white-space: nowrap;
+}
+
+.freeValue {
+    color: #6EE7B7 !important;
+}
+
+.totalContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.totalLabel {
+    font-size: 0.85rem;
+    color: var(--text-muted-on-dark);
+}
+
+.totalAmount {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.2vw, 2.45rem);
+    line-height: 1.1;
+    color: var(--bp-white);
+}
+
+.savingsPill {
+    margin-top: 0.35rem;
+    background: rgba(110, 231, 183, 0.14);
+    border: 1px solid rgba(110, 231, 183, 0.28);
+    color: #A7F3D0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+}
+
+.receiptCta {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--bp-white);
+    color: var(--bp-navy);
+    font-weight: 700;
+    font-size: 0.94rem;
+    display: flex;
     align-items: center;
     justify-content: center;
-  }
+    gap: 0.5rem;
+    text-align: center;
+    transition: background-color 0.16s ease, transform 0.15s ease;
+}
 
+.receiptCta:hover {
+    background: var(--bp-lightest);
+    transform: translateY(-1px);
+}
 
+@media (max-width: 960px) {
+    .calculatorCard {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .priceTierGrid {
+        grid-template-columns: 1fr;
+    }
 }

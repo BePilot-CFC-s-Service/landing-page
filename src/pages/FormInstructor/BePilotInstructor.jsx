@@ -1,650 +1,752 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import {
+    ShieldCheck,
+    MapPin,
+    CheckCircle2,
+    ArrowRight,
+    ArrowDown,
+    Search,
+    BellRing,
+    Calendar,
+    Wallet,
+    BarChart3,
+    Award,
+    Plus,
+    Minus,
+    Check,
+} from 'lucide-react';
 import styles from './BePilotInstructor.module.css';
 import supabase from '../../components/Keys/Keys.jsx';
-import { validateCPF, formatCPF, formatCEP } from '../../utils/validators.js';
 import Header from '../../components/Header/Header.jsx';
 import Footer from '../../components/Footer/Footer.jsx';
+import {
+    getVisitorId,
+    captureAttribution,
+    identifyVisitor,
+    trackVisitorEvent,
+    calculateInstructorLeadScore,
+} from '../../utils/telemetry.js';
 
-// Ícones SVG modernizados
-const IconCheck = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 6L9 17l-5-5" />
-    </svg>
-);
+const EXAM_POLES = [
+    { id: 'TUBIACANGA_ILHA', label: 'Tubiacanga (Ilha / Zona Norte)' },
+    { id: 'BARRA_JACAREPAGUA', label: 'Barra / Jacarepaguá (Metropolitano)' },
+    { id: 'CAMPO_GRANDE_SC', label: 'Campo Grande (Rua Zanon / Arthur Rios)' },
+    { id: 'SANTA_CRUZ', label: 'Santa Cruz (Cidade das Crianças)' },
+    { id: 'SEPETIBA', label: 'Sepetiba (Praia da Brisa)' },
+];
 
-const IconShield = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-);
+const SERVED_ZONES = [
+    { id: 'ZONA_NORTE', label: 'Zona Norte / Ilha / Tijuca' },
+    { id: 'BARRA_JPA', label: 'Barra / Jacarepaguá / Recreio' },
+    { id: 'ZONA_OESTE', label: 'Campo Grande / Bangu / Santa Cruz' },
+    { id: 'ZONA_SUL_CENTRO', label: 'Zona Sul / Centro' },
+    { id: 'GRANDE_RIO', label: 'Niterói / São Gonçalo / Baixada (Habilitados)' },
+];
 
-const IconRocket = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
-        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
-    </svg>
-);
-
-const IconCalendar = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-);
-
-const IconMap = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-        <circle cx="12" cy="10" r="3" />
-    </svg>
-);
+const INSTRUCTOR_FAQS = [
+    {
+        q: 'Preciso sair da autoescola ou deixar meus alunos atuais?',
+        a: 'Não. Seus alunos particulares continuam sendo 100% seus e você pode manter seu vínculo atual normalmente. Na BePilot, você abre apenas os horários vagos da sua semana (noites, horário de almoço ou fins de semana) ou usa a plataforma em tempo integral.',
+    },
+    {
+        q: 'É gratuito participar?',
+        a: 'Sim. Não há taxa de adesão, nem assinatura mensal fixa e nem fidelidade. Você só tem custo quando realiza aulas intermediadas pela plataforma.',
+    },
+    {
+        q: 'Como funciona o pagamento e a taxa do aplicativo?',
+        a: 'Todas as aulas são pagas antecipadamente pelo aluno dentro da plataforma, protegendo você contra calote. A taxa do aplicativo é aplicada por aula realizada sobre o valor que você definir. Dentro do App do Instrutor, você tem uma calculadora transparente e um painel financeiro completo para acompanhar cada ganho e repasse.',
+    },
+    {
+        q: 'Tenho que aceitar todos os pedidos de reserva?',
+        a: 'Não. Você tem controle total sobre a sua agenda, os bairros que atende e quais solicitações deseja confirmar antes que qualquer aula seja agendada.',
+    },
+    {
+        q: 'E se o aluno cancelar em cima da hora?',
+        a: 'Os cancelamentos seguem regras claras dentro do app, com proteção para o seu horário quando o aluno desmarca fora do prazo mínimo — evitando que você perca tempo e combustível à toa.',
+    },
+    {
+        q: 'Ainda estou no processo de credenciamento / SEI-RJ, posso me cadastrar?',
+        a: 'Sim! Você já pode registrar seu perfil no pré-cadastro para garantir espaço na sua região e acompanhar nossas orientações sobre as Portarias 7.065 e 7.082/2026 do Detran-RJ e o Portal da Senatran.',
+    },
+];
 
 const BePilotInstructor = () => {
-    const formRef = useRef(null);
+    const [searchParams] = useSearchParams();
+    const [openFaq, setOpenFaq] = useState(0);
+
     const [formData, setFormData] = useState({
+        credential_status: 'HOMOLOGATED_DO',
+        registration_number: '',
+        base_neighborhood: searchParams.get('bairro') || '',
+        exam_poles: ['BARRA_JACAREPAGUA'],
+        served_zones: ['BARRA_JPA'],
+        transmission_offered: 'MANUAL',
+        has_dual_controls: true,
+        accepts_student_car: true,
+        weekly_hours: '10_TO_25H',
+        has_mei: true,
+        current_hour_price: '100',
         name: '',
-        email: '',
-        cpf: '',
-        birth_day: '',
         phone: '',
-        cep: '',
-        address: '',
-        neighborhood: '',
-        house_number: '',
-        complement: '',
-        city: '',
-        uf_state: '',
-        questions_suggestion: '',
-        group: 1,
-        cupon_used: ''
+        email: '',
+        referral_coupon: '',
+        notes_or_doubts: '',
     });
 
-    const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const [loading, setLoading] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null);
-    const [cepTimeout, setCepTimeout] = useState(null);
 
-    const validateField = (name, value) => {
-        let error = '';
-        switch (name) {
-            case 'name':
-                if (!value.trim()) error = 'Nome completo é obrigatório';
-                else if (value.trim().split(' ').length < 2) error = 'Digite seu nome completo';
-                break;
-            case 'email':
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!value) error = 'E-mail é obrigatório';
-                else if (!emailRegex.test(value)) error = 'E-mail inválido';
-                break;
-            case 'cpf':
-                if (!value) error = "CPF é obrigatório";
-                else if (value && value.length !== 14) error = "CPF inválido";
-                else if (!value.trim()) error = "CPF obrigatório";
-                else if (!validateCPF(value)) error = "CPF inválido";
-                break;
-            case 'phone':
-                if (value.length < 14) error = 'Telefone inválido';
-                break;
-            case 'cep':
-                const cepCleanVal = value.replace(/\D/g, '');
-                if (!value) error = "CEP é obrigatório";
-                else if (cepCleanVal.length !== 8) error = "CEP incompleto";
-                break;
-            case 'house_number':
-                if (!value.trim()) error = 'Número é obrigatório';
-                break;
-            case 'birth_day':
-                if (!value) error = "Data de nascimento obrigatória";
-                else {
-                    const birthDate = new Date(value);
-                    const today = new Date();
-                    let age = today.getFullYear() - birthDate.getFullYear();
-                    const monthDiff = today.getMonth() - birthDate.getMonth();
-                    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) age--;
-
-                    if (age < 18) error = "É necessário ter pelo menos 18 anos";
-                    else if (age > 100) error = "Data de nascimento inválida";
-                }
-                break;
-            default:
-                break;
-        }
-        return error;
-    };
-
-    const handleBlur = (e) => {
-        const { name, value } = e.target;
-        const error = validateField(name, value);
-        setErrors(prev => ({ ...prev, [name]: error }));
-    };
+    useEffect(() => {
+        trackVisitorEvent('page_view', { page: 'seja_instrutor_dedicada' });
+    }, []);
 
     const formatPhone = (value) => {
-        const numbers = value.replace(/\D/g, '');
-        if (numbers.length <= 10) return numbers.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
-        return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        const numbers = value.replace(/\D/g, '').slice(0, 11);
+        if (numbers.length <= 2) return numbers;
+        if (numbers.length <= 6) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+        if (numbers.length <= 10) {
+            return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+        }
+        return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        let formattedValue = value;
-
-        if (name === 'cpf') formattedValue = formatCPF(value);
-        if (name === 'cep') formattedValue = formatCEP(value);
-        if (name === 'phone') formattedValue = formatPhone(value);
-
-        setFormData(prev => ({ ...prev, [name]: formattedValue }));
-
+    const setField = (name, value) => {
+        setFormData((prev) => ({
+            ...prev,
+            [name]: name === 'phone' ? formatPhone(value) : value,
+        }));
         if (errors[name]) {
-            setErrors(prev => ({ ...prev, [name]: '' }));
-        }
-
-        if (name === 'cep' && formattedValue.length === 9) {
-            if (cepTimeout) clearTimeout(cepTimeout);
-            const timeout = setTimeout(() => fetchAddress(formattedValue), 500);
-            setCepTimeout(timeout);
+            setErrors((prev) => {
+                const copy = { ...prev };
+                delete copy[name];
+                return copy;
+            });
         }
     };
 
-    const fetchAddress = async (cep) => {
-        try {
-            const cleanCep = cep.replace(/\D/g, '');
-            const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-            const data = await response.json();
+    const toggleArrayItem = (field, item) => {
+        setFormData((prev) => {
+            const exists = prev[field].includes(item);
+            const next = exists
+                ? prev[field].filter((x) => x !== item)
+                : [...prev[field], item];
+            return { ...prev, [field]: next };
+        });
+    };
 
-            if (!data.erro) {
-                setFormData(prev => ({
-                    ...prev,
-                    address: data.logradouro,
-                    neighborhood: data.bairro,
-                    city: data.localidade,
-                    uf_state: data.uf
-                }));
-            } else {
-                setErrors(prev => ({ ...prev, cep: 'CEP não encontrado' }));
-            }
-        } catch (error) {
-            console.error("Erro ao buscar CEP:", error);
+    const validateForm = () => {
+        const newErrors = {};
+        if (!formData.base_neighborhood.trim()) {
+            newErrors.base_neighborhood = 'Informe seu bairro principal de atuação.';
         }
+        if (!formData.name.trim() || formData.name.trim().length < 3) {
+            newErrors.name = 'Informe seu nome completo.';
+        }
+        const cleanPhone = formData.phone.replace(/\D/g, '');
+        if (cleanPhone.length < 10) {
+            newErrors.phone = 'Informe um WhatsApp válido com DDD.';
+        }
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        const newErrors = {};
-        Object.keys(formData).forEach(key => {
-            if (key !== 'complement' && key !== 'questions_suggestion' && key !== 'group') {
-                const error = validateField(key, formData[key]);
-                if (error) newErrors[key] = error;
-            }
-        });
-
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            const firstError = document.querySelector(`[name="${Object.keys(newErrors)[0]}"]`);
-            firstError?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-        }
+        if (!validateForm()) return;
 
         setLoading(true);
+        const score = calculateInstructorLeadScore(formData);
+        const attribution = captureAttribution();
+        const visitorId = getVisitorId();
+        const cleanPhone = formData.phone.replace(/\D/g, '');
+
+        identifyVisitor({
+            name: formData.name.trim(),
+            phone: cleanPhone,
+            email: formData.email.trim() || undefined,
+            neighborhood: formData.base_neighborhood.trim(),
+            role: 'INSTRUCTOR',
+        });
+
+        const payload = {
+            visitor_id: visitorId,
+            name: formData.name.trim(),
+            phone: cleanPhone,
+            email: formData.email.trim() || null,
+            credential_status: formData.credential_status,
+            registration_number: formData.registration_number.trim() || null,
+            base_neighborhood: formData.base_neighborhood.trim(),
+            city: 'Rio de Janeiro',
+            uf_state: 'RJ',
+            exam_poles: formData.exam_poles,
+            served_zones: formData.served_zones,
+            transmission_offered: formData.transmission_offered,
+            has_dual_controls: formData.has_dual_controls,
+            accepts_student_car: formData.accepts_student_car,
+            weekly_hours: formData.weekly_hours,
+            has_mei: formData.has_mei,
+            current_hour_price: formData.current_hour_price ? Number(formData.current_hour_price) : null,
+            referral_coupon: formData.referral_coupon.trim() || null,
+            notes_or_doubts: formData.notes_or_doubts.trim() || null,
+            lead_score: score,
+            status: 'completed',
+            utm_source: attribution.utm_source || null,
+            utm_medium: attribution.utm_medium || null,
+            utm_campaign: attribution.utm_campaign || null,
+        };
 
         try {
-            const { error } = await supabase
-                .from('pre_instructor')
-                .insert([formData]);
+            const { error } = await supabase.from('market_research_instructor').insert([payload]);
 
-            if (error) throw error;
+            if (error) {
+                await supabase.from('pre_instructor').insert([
+                    {
+                        name: payload.name,
+                        email: payload.email || 'instrutor@bepilot.com.br',
+                        cpf: '00000000000',
+                        birth_day: '1985-01-01',
+                        phone: payload.phone,
+                        cep: '20000000',
+                        address: payload.exam_poles.join(', '),
+                        neighborhood: payload.base_neighborhood,
+                        house_number: 'SN',
+                        complement: payload.transmission_offered,
+                        city: 'Rio de Janeiro',
+                        uf_state: 'RJ',
+                        cupon_used: payload.referral_coupon || '',
+                        group: 1,
+                        questions_suggestion: JSON.stringify({
+                            credential_status: payload.credential_status,
+                            exam_poles: payload.exam_poles,
+                            served_zones: payload.served_zones,
+                            transmission: payload.transmission_offered,
+                            dual_controls: payload.has_dual_controls,
+                            student_car: payload.accepts_student_car,
+                            weekly_hours: payload.weekly_hours,
+                            has_mei: payload.has_mei,
+                            hour_price: payload.current_hour_price,
+                            notes: payload.notes_or_doubts,
+                        }),
+                    },
+                ]);
+            }
+
+            trackVisitorEvent('quiz_completed', {
+                role: 'INSTRUCTOR',
+                credential_status: payload.credential_status,
+                neighborhood: payload.base_neighborhood,
+                lead_score: score,
+            });
 
             setSubmitStatus('success');
-            if (formRef.current) formRef.current.scrollIntoView({ behavior: 'smooth' });
-
-        } catch (error) {
-            console.error('Erro ao enviar:', error);
+            const target = document.getElementById('cadastro-instrutor');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+            console.error('Erro ao salvar instrutor:', err);
             setSubmitStatus('error');
-            alert('Erro ao enviar cadastro. Tente novamente.');
         } finally {
             setLoading(false);
         }
     };
 
-    const resetForm = () => {
-        setFormData({
-            name: '', email: '', cpf: '', birth_day: '', phone: '',
-            cep: '', address: '', neighborhood: '', house_number: '',
-            complement: '', city: '', uf_state: '', questions_suggestion: '', group: 1, cupon_used: ''
-        });
-        setSubmitStatus(null);
+    const scrollToForm = (e) => {
+        e.preventDefault();
+        const el = document.getElementById('cadastro-instrutor');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     return (
         <div className={styles.pageContainer}>
             <Header />
 
-            <div className={styles.backgroundGradient}>
-                <div className={styles.floatingElements}>
-                    <div className={styles.floatingElement1}></div>
-                    <div className={styles.floatingElement2}></div>
-                    <div className={styles.floatingElement3}></div>
-                </div>
-
-                <main className={styles.mainWrapper}>
-                    {/* Hero Section */}
-                    <div className={styles.heroSection}>
-                        <div className={styles.heroContent}>
-                            <div className={styles.badge}>
-                                <IconRocket />
-                                <span>Junte-se à revolução</span>
-                            </div>
+            <main>
+                {/* 1. Hero B2B Limpo (Dark Navy) */}
+                <section className={styles.heroBand}>
+                    <div className={styles.container}>
+                        <div className={styles.heroInner}>
+                            <span className={styles.eyebrowLight}>
+                                <ShieldCheck size={15} aria-hidden="true" />
+                                PARA INSTRUTORES DE TRÂNSITO CREDENCIADOS
+                            </span>
                             <h1 className={styles.heroTitle}>
-                                Transforme sua <span className={styles.gradientText}>experiência</span> em uma carreira de sucesso
+                                Transforme horários vagos em aulas pagas — sem precisar sair da autoescola.
                             </h1>
                             <p className={styles.heroSubtitle}>
-                                Torne-se um instrutor BePilot e tenha acesso a uma plataforma completa para gerenciar alunos, receber pagamentos e construir sua reputação no mercado de aviação.
+                                Mantenha seus alunos atuais, defina seu preço hora-aula e escolha os dias e bairros em que quer atender. A BePilot traz alunos qualificados com pagamento garantido antes da aula.
                             </p>
 
-                            <div className={styles.statsContainer}>
-                                <div className={styles.statItem}>
-                                    <div className={styles.statNumber}>+500</div>
-                                    <div className={styles.statLabel}>Instrutores Ativos</div>
-                                </div>
-                                <div className={styles.statDivider}></div>
-                                <div className={styles.statItem}>
-                                    <div className={styles.statNumber}>+10.000</div>
-                                    <div className={styles.statLabel}>Aulas Ministradas</div>
-                                </div>
-                                <div className={styles.statDivider}></div>
-                                <div className={styles.statItem}>
-                                    <div className={styles.statNumber}>98%</div>
-                                    <div className={styles.statLabel}>Satisfação</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Form Card - Agora ao lado do hero */}
-                        <div className={styles.formSection} ref={formRef}>
-                            <div className={styles.formCard}>
-                                {submitStatus === 'success' ? (
-                                    <div className={styles.successContainer}>
-                                        <div className={styles.successAnimation}>
-                                            <div className={styles.checkmarkCircle}>
-                                                <div className={styles.checkmark}></div>
-                                            </div>
-                                        </div>
-                                        <h3>Cadastro realizado com sucesso!</h3>
-                                        <p className={styles.successMessage}>
-                                            Seus dados foram enviados para análise da equipe BePilot. Em breve entraremos em contato para os próximos passos.
-                                        </p>
-
-                                        <div className={styles.whatsappCard}>
-                                            <div className={styles.whatsappHeader}>
-                                                <IconShield />
-                                                <h4>Próximos Passos</h4>
-                                            </div>
-                                            <p>
-                                                Entre no nosso grupo exclusivo de instrutores para acompanhar as novidades e validar suas credenciais.
-                                            </p>
-                                            <a
-                                                href="https://chat.whatsapp.com/L9BQqgWC4j07MBrNbEd7Ll"
-                                                target='_blank'
-                                                rel="noopener noreferrer"
-                                                className={styles.whatsappButton}
-                                            >
-                                                <span>Entrar no Grupo</span>
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="currentColor" />
-                                                </svg>
-                                            </a>
-                                        </div>
-
-                                        <button onClick={resetForm} className={styles.secondaryButton}>
-                                            Cadastrar outro instrutor
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div className={styles.formHeader}>
-                                            <h2>Pré-cadastro de Instrutor</h2>
-                                            <p>Preencha os dados abaixo para iniciar sua jornada</p>
-                                        </div>
-
-                                        <form onSubmit={handleSubmit}>
-                                            <div className={styles.formGrid}>
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>Nome Completo</span>
-                                                        <input
-                                                            type="text"
-                                                            name="name"
-                                                            value={formData.name}
-                                                            onChange={handleChange}
-                                                            onBlur={handleBlur}
-                                                            placeholder="Digite seu nome completo"
-                                                            className={errors.name ? styles.errorInput : ''}
-                                                        />
-                                                    </label>
-                                                    {errors.name && <span className={styles.errorText}>{errors.name}</span>}
-                                                </div>
-
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>E-mail</span>
-                                                        <input
-                                                            type="email"
-                                                            name="email"
-                                                            value={formData.email}
-                                                            onChange={handleChange}
-                                                            onBlur={handleBlur}
-                                                            placeholder="seu@email.com"
-                                                            className={errors.email ? styles.errorInput : ''}
-                                                        />
-                                                    </label>
-                                                    {errors.email && <span className={styles.errorText}>{errors.email}</span>}
-                                                </div>
-
-                                                <div className={styles.inputGroup}>
-                                                    <label>
-                                                        <span>CPF</span>
-                                                        <input
-                                                            type="text"
-                                                            name="cpf"
-                                                            value={formData.cpf}
-                                                            onChange={handleChange}
-                                                            onBlur={handleBlur}
-                                                            placeholder="000.000.000-00"
-                                                            maxLength="14"
-                                                            className={errors.cpf ? styles.errorInput : ''}
-                                                        />
-                                                    </label>
-                                                    {errors.cpf && <span className={styles.errorText}>{errors.cpf}</span>}
-                                                </div>
-
-                                                <div className={styles.inputGroup}>
-                                                    <label>
-                                                        <span>Data de Nasc.</span>
-                                                        <div className={styles.dateInputWrapper}>
-                                                            <input
-                                                                type="date"
-                                                                name="birth_day"
-                                                                value={formData.birth_day}
-                                                                onChange={handleChange}
-                                                                onBlur={handleBlur}
-                                                                className={errors.birth_day ? styles.errorInput : ''}
-                                                            />
-                                                        </div>
-                                                    </label>
-                                                    {errors.birth_day && <span className={styles.errorText}>{errors.birth_day}</span>}
-                                                </div>
-
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>WhatsApp / Celular</span>
-                                                        <input
-                                                            type="text"
-                                                            name="phone"
-                                                            value={formData.phone}
-                                                            onChange={handleChange}
-                                                            onBlur={handleBlur}
-                                                            placeholder="(00) 00000-0000"
-                                                            maxLength="15"
-                                                            className={errors.phone ? styles.errorInput : ''}
-                                                        />
-                                                    </label>
-                                                    {errors.phone && <span className={styles.errorText}>{errors.phone}</span>}
-                                                </div>
-
-                                                {/* Endereço */}
-                                                <div className={styles.inputGroup}>
-                                                    <label>
-                                                        <span>CEP</span>
-                                                        <input
-                                                            type="text"
-                                                            name="cep"
-                                                            value={formData.cep}
-                                                            onChange={handleChange}
-                                                            onBlur={handleBlur}
-                                                            placeholder="00000-000"
-                                                            maxLength="9"
-                                                            className={errors.cep ? styles.errorInput : ''}
-                                                        />
-                                                    </label>
-                                                    {errors.cep && <span className={styles.errorText}>{errors.cep}</span>}
-                                                </div>
-
-                                                <div className={styles.inputGroup}>
-                                                    <label>
-                                                        <span>Número</span>
-                                                        <input
-                                                            type="text"
-                                                            name="house_number"
-                                                            value={formData.house_number}
-                                                            onChange={handleChange}
-                                                            onBlur={handleBlur}
-                                                            placeholder="Nº"
-                                                            className={errors.house_number ? styles.errorInput : ''}
-                                                        />
-                                                    </label>
-                                                    {errors.house_number && <span className={styles.errorText}>{errors.house_number}</span>}
-                                                </div>
-
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>Endereço</span>
-                                                        <input
-                                                            type="text"
-                                                            name="address"
-                                                            value={formData.address}
-                                                            readOnly
-                                                            className={styles.readOnlyInput}
-                                                            placeholder="Preenchido automaticamente"
-                                                        />
-                                                    </label>
-                                                </div>
-
-                                                <div className={styles.inputGroup}>
-                                                    <label>
-                                                        <span>Bairro</span>
-                                                        <input
-                                                            type="text"
-                                                            name="neighborhood"
-                                                            value={formData.neighborhood}
-                                                            readOnly
-                                                            className={styles.readOnlyInput}
-                                                            placeholder="Preenchido automaticamente"
-                                                        />
-                                                    </label>
-                                                </div>
-
-                                                <div className={styles.inputGroup}>
-                                                    <label>
-                                                        <span>Cidade/UF</span>
-                                                        <div className={styles.cityInputWrapper}>
-                                                            <input
-                                                                type="text"
-                                                                value={`${formData.city} - ${formData.uf_state}`}
-                                                                readOnly
-                                                                className={styles.readOnlyInput}
-                                                                placeholder="Preenchido automaticamente"
-                                                            />
-                                                        </div>
-                                                    </label>
-                                                </div>
-
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>Complemento <small>(Opcional)</small></span>
-                                                        <input
-                                                            type="text"
-                                                            name="complement"
-                                                            value={formData.complement}
-                                                            onChange={handleChange}
-                                                            placeholder="Apto, Bloco, etc."
-                                                        />
-                                                    </label>
-                                                </div>
-
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>Cupom de Indicação <small>(Opcional)</small></span>
-                                                        <input
-                                                            type="text"
-                                                            name="cupon_used"
-                                                            value={formData.cupon_used}
-                                                            onChange={handleChange}
-                                                            placeholder="Digite o cupom"
-                                                        />
-                                                    </label>
-                                                </div>
-
-                                                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                                                    <label>
-                                                        <span>Experiência e Sugestões <small>(Opcional)</small></span>
-                                                        <textarea
-                                                            name="questions_suggestion"
-                                                            value={formData.questions_suggestion}
-                                                            onChange={handleChange}
-                                                            rows="3"
-                                                            placeholder="Conte sobre suas experiências, aeronaves que já instruiu, ou sugestões..."
-                                                        ></textarea>
-                                                    </label>
-                                                </div>
-                                            </div>
-
-                                            <button
-                                                type="submit"
-                                                className={styles.submitButton}
-                                                disabled={loading}
-                                            >
-                                                {loading ? (
-                                                    <span className={styles.loadingText}>
-                                                        <span className={styles.spinner}></span>
-                                                        Enviando...
-                                                    </span>
-                                                ) : 'Cadastrar como Instrutor'}
-                                            </button>
-                                        </form>
-                                    </>
-                                )}
+                            <div className={styles.heroActions}>
+                                <a href="#cadastro-instrutor" onClick={scrollToForm} className={styles.btnPrimaryHero}>
+                                    <span>Fazer Pré-Cadastro Gratuito</span>
+                                    <ArrowDown size={17} aria-hidden="true" />
+                                </a>
+                                <Link
+                                    to="/mapa-de-perfil?perfil=ACTIVE_INSTRUCTOR"
+                                    className={styles.btnGhostHero}
+                                >
+                                    <span>Responder Pesquisa de Campo Completa</span>
+                                    <ArrowRight size={17} aria-hidden="true" />
+                                </Link>
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    {/* Benefits Section */}
-                    <section className={styles.benefitsSection}>
-                        <div className={styles.sectionHeader}>
-                            <h2>Por que ser um Instrutor BePilot?</h2>
-                            <p>Tudo que você precisa para transformar sua paixão por ensinar em uma carreira próspera</p>
+                {/* 2. Como os alunos chegam até você (Branco) */}
+                <section className={styles.whiteBand}>
+                    <div className={styles.container}>
+                        <header className={styles.sectionHeader}>
+                            <span className={styles.eyebrow}>FLUXO DE ALUNOS</span>
+                            <h2 className={styles.sectionHeading}>Como os alunos chegam até você</h2>
+                        </header>
+
+                        <div className={styles.twoCardsGrid}>
+                            <article className={styles.infoCard}>
+                                <div className={styles.cardIcon}>
+                                    <Search size={22} aria-hidden="true" />
+                                </div>
+                                <span className={styles.stepTag}>1. Pela busca na sua região</span>
+                                <h3>Seu perfil visível para quem está perto</h3>
+                                <p>
+                                    Alunos do seu bairro encontram seu perfil verificado, veem o câmbio do seu veículo, leem avaliações reais e conferem exatamente os horários que você liberou.
+                                </p>
+                            </article>
+
+                            <article className={styles.infoCard}>
+                                <div className={styles.cardIcon}>
+                                    <BellRing size={22} aria-hidden="true" />
+                                </div>
+                                <span className={styles.stepTag}>2. Por avisos de alunos interessados</span>
+                                <h3>Chega de responder curiosos no WhatsApp</h3>
+                                <p>
+                                    Quando um aluno do seu polo ou bairro mapeia o perfil na plataforma, você recebe demanda filtrada por objetivo e disponibilidade — pronta para agendar.
+                                </p>
+                            </article>
                         </div>
+                    </div>
+                </section>
 
-                        <div className={styles.benefitsGrid}>
-                            <div className={styles.benefitCard}>
-                                <div className={styles.benefitIcon}>
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                                    </svg>
-                                </div>
-                                <h3>Plataforma Completa</h3>
-                                <p>Gerencione alunos, agende aulas, receba pagamentos e acompanhe seu progresso em um só lugar.</p>
-                            </div>
+                {/* 3. Por que dar aulas pela BePilot (Off-White #F7F9FC) */}
+                <section className={styles.surfaceBand}>
+                    <div className={styles.container}>
+                        <header className={styles.sectionHeader}>
+                            <span className={styles.eyebrow}>AUTONOMIA E SEGURANÇA</span>
+                            <h2 className={styles.sectionHeading}>Por que dar aulas pela BePilot</h2>
+                        </header>
 
-                            <div className={styles.benefitCard}>
-                                <div className={styles.benefitIcon}>
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <path d="M12 6v6l4 2" />
-                                    </svg>
+                        <div className={styles.fourCardsGrid}>
+                            <article className={styles.benefitCard}>
+                                <div className={styles.cardIcon}>
+                                    <Calendar size={22} aria-hidden="true" />
                                 </div>
-                                <h3>Flexibilidade Total</h3>
-                                <p>Defina seus próprios horários, trabalhe na sua região e tenha controle sobre sua agenda.</p>
-                            </div>
+                                <h3>Você define horários e preços</h3>
+                                <p>
+                                    Abra apenas suas janelas livres (almoço, noite, fins de semana) ou atue em tempo integral. Seus alunos particulares atuais continuam 100% seus.
+                                </p>
+                            </article>
 
-                            <div className={styles.benefitCard}>
-                                <div className={styles.benefitIcon}>
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                        <circle cx="12" cy="7" r="4" />
-                                    </svg>
+                            <article className={styles.benefitCard}>
+                                <div className={styles.cardIcon}>
+                                    <Wallet size={22} aria-hidden="true" />
                                 </div>
-                                <h3>Base de Alunos</h3>
-                                <p>Acesso a uma rede de estudantes qualificados buscando instrução na sua região.</p>
-                            </div>
+                                <h3>Pagamento garantido antes da aula</h3>
+                                <p>
+                                    Todas as aulas são pré-pagas pelo aluno na plataforma com liberação por código PIN e regras claras de proteção contra cancelamento de última hora.
+                                </p>
+                            </article>
 
-                            <div className={styles.benefitCard}>
-                                <div className={styles.benefitIcon}>
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                    </svg>
+                            <article className={styles.benefitCard}>
+                                <div className={styles.cardIcon}>
+                                    <BarChart3 size={22} aria-hidden="true" />
                                 </div>
-                                <h3>Suporte Dedicado</h3>
-                                <p>Equipe especializada para te ajudar em toda jornada, desde o cadastro até o crescimento.</p>
-                            </div>
+                                <h3>Taxa transparente & Painel Financeiro no App</h3>
+                                <p>
+                                    Cadastro gratuito e sem mensalidade fixa. A taxa do aplicativo é aplicada por aula realizada, e dentro do <strong>App do Instrutor</strong> você tem uma <strong>calculadora e um painel financeiro completo</strong> para acompanhar seus ganhos.
+                                </p>
+                            </article>
+
+                            <article className={styles.benefitCard}>
+                                <div className={styles.cardIcon}>
+                                    <Award size={22} aria-hidden="true" />
+                                </div>
+                                <h3>Reputação e suporte regulatório</h3>
+                                <p>
+                                    Exiba seu credenciamento do Detran, construa histórico de avaliações reais e conte com orientação sobre as Portarias 7.065, 7.082 e Senatran.
+                                </p>
+                            </article>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    {/* Steps Timeline */}
-                    <section className={styles.stepsSection}>
-                        <div className={styles.sectionHeader}>
-                            <h2>Sua Jornada em 4 Passos</h2>
-                            <p>Do cadastro à primeira aula, te guiamos em cada etapa</p>
-                        </div>
+                {/* 4. O que você precisa para começar (Branco) */}
+                <section className={styles.whiteBand}>
+                    <div className={styles.containerNarrow}>
+                        <header className={styles.sectionHeader}>
+                            <span className={styles.eyebrow}>REQUISITOS SIMPLES</span>
+                            <h2 className={styles.sectionHeading}>O que você precisa para começar</h2>
+                        </header>
 
-                        <div className={styles.timeline}>
-                            <div className={styles.timelineItem}>
-                                <div className={styles.timelineNumber}>1</div>
-                                <div className={styles.timelineContent}>
-                                    <h3>Cadastro e Validação</h3>
-                                    <p>Preencha o formulário e nossa equipe validará suas credenciais de instrutor.</p>
-                                </div>
-                            </div>
+                        <ul className={styles.requirementsList}>
+                            <li>
+                                <span className={styles.reqCheck} aria-hidden="true">
+                                    <Check size={18} />
+                                </span>
+                                <span>Credenciamento de instrutor de trânsito no Detran (ativo ou em andamento)</span>
+                            </li>
+                            <li>
+                                <span className={styles.reqCheck} aria-hidden="true">
+                                    <Check size={18} />
+                                </span>
+                                <span>CNH regularizada e documentação de identidade e endereço em dia</span>
+                            </li>
+                            <li>
+                                <span className={styles.reqCheck} aria-hidden="true">
+                                    <Check size={18} />
+                                </span>
+                                <span>Veículo regularizado para aulas (ou disponibilidade para ensinar no veículo do aluno)</span>
+                            </li>
+                            <li>
+                                <span className={styles.reqCheck} aria-hidden="true">
+                                    <Check size={18} />
+                                </span>
+                                <span>Disponibilidade para atender alunos na sua região (tempo integral ou meio período)</span>
+                            </li>
+                        </ul>
 
-                            <div className={styles.timelineItem}>
-                                <div className={styles.timelineNumber}>2</div>
-                                <div className={styles.timelineContent}>
-                                    <h3>Onboarding Personalizado</h3>
-                                    <p>Tour completo pela plataforma e configuração do seu perfil profissional.</p>
-                                </div>
-                            </div>
-
-                            <div className={styles.timelineItem}>
-                                <div className={styles.timelineNumber}>3</div>
-                                <div className={styles.timelineContent}>
-                                    <h3>Conquiste Seus Primeiros Alunos</h3>
-                                    <p>Comece a receber solicitações de alunos na sua região e feche suas primeiras aulas.</p>
-                                </div>
-                            </div>
-
-                            <div className={styles.timelineItem}>
-                                <div className={styles.timelineNumber}>4</div>
-                                <div className={styles.timelineContent}>
-                                    <h3>Crescimento e Reputação</h3>
-                                    <p>Acumule avaliações positivas, aumente sua taxa de sucesso e ganhe mais visibilidade.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className={styles.whatsappCard}>
-                            <p>
-                                Entre no nosso grupo exclusivo de instrutores para acompanhar as novidades e validar suas credenciais.
-                            </p>
-                            <a
-                                href="https://chat.whatsapp.com/L9BQqgWC4j07MBrNbEd7Ll"
-                                target='_blank'
-                                rel="noopener noreferrer"
-                                className={styles.whatsappButton}
+                        <div className={styles.guideLinkWrap}>
+                            <Link
+                                to="/blog/como-se-credenciar-instrutor-autonomo-detran-rj-portaria-7082"
+                                className={styles.guideLink}
                             >
-                                <span>Entrar no Grupo</span>
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="currentColor" />
-                                </svg>
-                            </a>
+                                Ler o Guia Técnico da Portaria Detran-RJ 7.082/2026 →
+                            </Link>
                         </div>
-                    </section>
-                </main>
-            </div>
+                    </div>
+                </section>
+
+                {/* 5. FAQ Accordion Dedicado ao Instrutor (Off-White) */}
+                <section className={styles.surfaceBand}>
+                    <div className={styles.containerNarrow}>
+                        <header className={styles.sectionHeader}>
+                            <span className={styles.eyebrow}>PERGUNTAS FREQUENTES</span>
+                            <h2 className={styles.sectionHeading}>Dúvidas comuns de instrutores</h2>
+                        </header>
+
+                        <div className={styles.faqList}>
+                            {INSTRUCTOR_FAQS.map((item, idx) => {
+                                const isOpen = openFaq === idx;
+                                return (
+                                    <div
+                                        key={item.q}
+                                        className={`${styles.faqItem} ${isOpen ? styles.faqItemOpen : ''}`}
+                                    >
+                                        <button
+                                            type="button"
+                                            className={styles.faqTrigger}
+                                            onClick={() => setOpenFaq((p) => (p === idx ? -1 : idx))}
+                                            aria-expanded={isOpen}
+                                        >
+                                            <span>{item.q}</span>
+                                            <span className={styles.faqIcon} aria-hidden="true">
+                                                {isOpen ? <Minus size={17} /> : <Plus size={17} />}
+                                            </span>
+                                        </button>
+                                        {isOpen && (
+                                            <div className={styles.faqAnswer}>
+                                                <p>{item.a}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </section>
+
+                {/* 6. Formulário de Pré-Cadastro de Instrutor (Branco) */}
+                <section id="cadastro-instrutor" className={styles.whiteBand}>
+                    <div className={styles.containerForm}>
+                        <div className={styles.formCard}>
+                            {submitStatus === 'success' ? (
+                                <div className={styles.successContainer}>
+                                    <div className={styles.successIcon}>
+                                        <CheckCircle2 size={36} aria-hidden="true" />
+                                    </div>
+                                    <h2>Pré-cadastro de Instrutor Registrado!</h2>
+                                    <p>
+                                        Recebemos o mapeamento da sua região ({formData.base_neighborhood}) e estrutura veicular. Nossa equipe entrará em contato pelo WhatsApp para alinhar a demanda do seu bairro e acesso ao painel financeiro do app.
+                                    </p>
+
+                                    <a
+                                        href="https://chat.whatsapp.com/L9BQqgWC4j07MBrNbEd7Ll"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={styles.whatsappButton}
+                                    >
+                                        <span>Entrar no Grupo Oficial de Instrutores RJ</span>
+                                        <ArrowRight size={18} aria-hidden="true" />
+                                    </a>
+                                </div>
+                            ) : (
+                                <>
+                                    <header className={styles.formHeader}>
+                                        <span className={styles.eyebrow}>PRÉ-CADASTRO GRATUITO</span>
+                                        <h2>Reserve sua região na BePilot</h2>
+                                        <p>
+                                            Leva menos de 1 minuto. Conte onde você atua para conectarmos alunos da sua região sem custo de adesão.
+                                        </p>
+                                    </header>
+
+                                    <form onSubmit={handleSubmit} className={styles.form} noValidate>
+                                        <div className={styles.fieldGroup}>
+                                            <label className={styles.label}>
+                                                1. Qual é a sua situação atual como Instrutor de Trânsito? *
+                                            </label>
+                                            <div className={styles.radioCards}>
+                                                {[
+                                                    {
+                                                        val: 'HOMOLOGATED_DO',
+                                                        title: 'Já sou Autônomo credenciado / publicado no Diário Oficial',
+                                                    },
+                                                    {
+                                                        val: 'IN_PROCESS_CNH_BRASIL',
+                                                        title: 'Já tenho curso de instrutor e estou em análise no CNH do Brasil / Detran',
+                                                    },
+                                                    {
+                                                        val: 'CFC_MIGRATING',
+                                                        title: 'Atuo em Autoescola (CFC) e quero atender horários vagos como autônomo',
+                                                    },
+                                                    {
+                                                        val: 'WANT_TO_BECOME',
+                                                        title: 'Estou me formando instrutor de trânsito',
+                                                    },
+                                                ].map((item) => (
+                                                    <button
+                                                        key={item.val}
+                                                        type="button"
+                                                        className={`${styles.radioCard} ${formData.credential_status === item.val ? styles.radioCardActive : ''}`}
+                                                        onClick={() => setField('credential_status', item.val)}
+                                                    >
+                                                        {item.title}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.twoCol}>
+                                            <div className={styles.fieldGroup}>
+                                                <label className={styles.label} htmlFor="inst_neighborhood">
+                                                    2. Seu Bairro Base *
+                                                </label>
+                                                <div className={styles.iconInput}>
+                                                    <MapPin size={17} aria-hidden="true" />
+                                                    <input
+                                                        id="inst_neighborhood"
+                                                        type="text"
+                                                        placeholder="Ex: Campo Grande, Méier, Barra..."
+                                                        value={formData.base_neighborhood}
+                                                        onChange={(e) => setField('base_neighborhood', e.target.value)}
+                                                        className={errors.base_neighborhood ? styles.inputError : ''}
+                                                    />
+                                                </div>
+                                                {errors.base_neighborhood && (
+                                                    <span className={styles.errorText}>{errors.base_neighborhood}</span>
+                                                )}
+                                            </div>
+
+                                            <div className={styles.fieldGroup}>
+                                                <label className={styles.label} htmlFor="inst_transmission">
+                                                    3. Câmbio do seu veículo *
+                                                </label>
+                                                <select
+                                                    id="inst_transmission"
+                                                    className={styles.selectInput}
+                                                    value={formData.transmission_offered}
+                                                    onChange={(e) => setField('transmission_offered', e.target.value)}
+                                                >
+                                                    <option value="MANUAL">Carro Manual</option>
+                                                    <option value="AUTOMATIC">Carro Automático</option>
+                                                    <option value="BOTH">Atendo em Ambos (Manual e Automático)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.fieldGroup}>
+                                            <label className={styles.label}>
+                                                4. Quais Polos de Prova do Detran-RJ você atende?
+                                            </label>
+                                            <div className={styles.multiChips}>
+                                                {EXAM_POLES.map((pole) => (
+                                                    <button
+                                                        key={pole.id}
+                                                        type="button"
+                                                        className={`${styles.chipBtn} ${formData.exam_poles.includes(pole.id) ? styles.chipBtnActive : ''}`}
+                                                        onClick={() => toggleArrayItem('exam_poles', pole.id)}
+                                                    >
+                                                        {pole.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.fieldGroup}>
+                                            <label className={styles.label}>
+                                                5. Regiões onde você atende alunos:
+                                            </label>
+                                            <div className={styles.multiChips}>
+                                                {SERVED_ZONES.map((z) => (
+                                                    <button
+                                                        key={z.id}
+                                                        type="button"
+                                                        className={`${styles.chipBtn} ${formData.served_zones.includes(z.id) ? styles.chipBtnActive : ''}`}
+                                                        onClick={() => toggleArrayItem('served_zones', z.id)}
+                                                    >
+                                                        {z.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.twoCol}>
+                                            <div className={styles.fieldGroup}>
+                                                <label className={styles.label} htmlFor="weekly_hours">
+                                                    6. Disponibilidade Semanal
+                                                </label>
+                                                <select
+                                                    id="weekly_hours"
+                                                    className={styles.selectInput}
+                                                    value={formData.weekly_hours}
+                                                    onChange={(e) => setField('weekly_hours', e.target.value)}
+                                                >
+                                                    <option value="UP_TO_10H">Até 10h por semana (Horários vagos / extra)</option>
+                                                    <option value="10_TO_25H">De 10h a 25h por semana</option>
+                                                    <option value="FULL_TIME_30H">Integral (+30h por semana)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className={styles.fieldGroup}>
+                                                <label className={styles.label} htmlFor="current_hour_price">
+                                                    Valor médio hora-aula que você cobra (R$)
+                                                </label>
+                                                <input
+                                                    id="current_hour_price"
+                                                    type="number"
+                                                    placeholder="Ex: 100"
+                                                    value={formData.current_hour_price}
+                                                    onChange={(e) => setField('current_hour_price', e.target.value)}
+                                                    className={styles.textInput}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.togglesRow}>
+                                            <label className={styles.checkLabel}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.has_dual_controls}
+                                                    onChange={(e) => setField('has_dual_controls', e.target.checked)}
+                                                />
+                                                <span>Meu veículo possui duplo comando instalado</span>
+                                            </label>
+
+                                            <label className={styles.checkLabel}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.accepts_student_car}
+                                                    onChange={(e) => setField('accepts_student_car', e.target.checked)}
+                                                />
+                                                <span>Aceito dar aula no veículo do próprio aluno (Portaria 7.065)</span>
+                                            </label>
+                                        </div>
+
+                                        <div className={styles.twoCol}>
+                                            <div className={styles.fieldGroup}>
+                                                <label className={styles.label} htmlFor="inst_name">
+                                                    Nome Completo *
+                                                </label>
+                                                <input
+                                                    id="inst_name"
+                                                    type="text"
+                                                    placeholder="Seu nome completo"
+                                                    value={formData.name}
+                                                    onChange={(e) => setField('name', e.target.value)}
+                                                    className={`${styles.textInput} ${errors.name ? styles.inputError : ''}`}
+                                                />
+                                                {errors.name && <span className={styles.errorText}>{errors.name}</span>}
+                                            </div>
+
+                                            <div className={styles.fieldGroup}>
+                                                <label className={styles.label} htmlFor="inst_phone">
+                                                    WhatsApp Profissional *
+                                                </label>
+                                                <input
+                                                    id="inst_phone"
+                                                    type="tel"
+                                                    placeholder="(21) 99999-9999"
+                                                    value={formData.phone}
+                                                    onChange={(e) => setField('phone', e.target.value)}
+                                                    className={`${styles.textInput} ${errors.phone ? styles.inputError : ''}`}
+                                                />
+                                                {errors.phone && (
+                                                    <span className={styles.errorText}>{errors.phone}</span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.fieldGroup}>
+                                            <label className={styles.label} htmlFor="inst_email">
+                                                E-mail
+                                            </label>
+                                            <input
+                                                id="inst_email"
+                                                type="email"
+                                                placeholder="seuemail@exemplo.com"
+                                                value={formData.email}
+                                                onChange={(e) => setField('email', e.target.value)}
+                                                className={styles.textInput}
+                                            />
+                                        </div>
+
+                                        <div className={styles.fieldGroup}>
+                                            <label className={styles.label} htmlFor="notes_or_doubts">
+                                                Experiência, veículo ou dúvidas sobre credenciamento (Opcional)
+                                            </label>
+                                            <textarea
+                                                id="notes_or_doubts"
+                                                rows="2"
+                                                placeholder="Ex: Modelo do carro, tempo de atuação como instrutor ou dúvidas sobre o SEI-RJ / Senatran..."
+                                                value={formData.notes_or_doubts}
+                                                onChange={(e) => setField('notes_or_doubts', e.target.value)}
+                                                className={styles.textareaInput}
+                                            />
+                                        </div>
+
+                                        {submitStatus === 'error' && (
+                                            <p className={styles.errorBanner}>
+                                                Não foi possível salvar agora. Tente novamente em instantes.
+                                            </p>
+                                        )}
+
+                                        <button type="submit" className={styles.submitButton} disabled={loading}>
+                                            <span>
+                                                {loading
+                                                    ? 'Registrando pré-cadastro...'
+                                                    : 'Concluir Pré-Cadastro Gratuito'}
+                                            </span>
+                                            <ArrowRight size={18} aria-hidden="true" />
+                                        </button>
+                                    </form>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            </main>
 
             <Footer />
-        </div >
+        </div>
     );
 };
 

@@ -1,190 +1,226 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import {
-    Download,
-    Search,
-    CalendarCheck,
-    Award,
-    UserPlus,
-    LayoutDashboard,
-    CreditCard,
-    TrendingUp,
-    Smartphone,
-    ChevronRight
+    ShieldCheck,
+    KeyRound,
+    CheckCircle2,
+    Lock,
+    ArrowRight,
+    Calculator,
 } from "lucide-react";
 import styles from "./HowWork.module.css";
-// Componentes globais
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
-import imgLogo from "../../assets/noScreen-whiteLogo.png";
+import { trackVisitorEvent } from "../../utils/telemetry";
+
+const STUDENT_STEPS = [
+    {
+        num: "1",
+        title: "Mapeie seu perfil",
+        desc: "Conte seu momento (1ª CNH, pré-prova/reteste ou já habilitado) e o bairro ou polo onde prefere dirigir.",
+    },
+    {
+        num: "2",
+        title: "Escolha o instrutor ideal",
+        desc: "Compare credenciamento no Detran, avaliações reais, câmbio (manual, automático ou seu carro) e os valores definidos por cada profissional.",
+    },
+    {
+        num: "3",
+        title: "Agende com pagamento em custódia PIN",
+        desc: "Reserve seus dias e horários sem fila de espera, com seu dinheiro protegido dentro da plataforma.",
+    },
+    {
+        num: "4",
+        title: "Pratique no seu ritmo ou para a prova",
+        desc: "Evolua em aulas cirúrgicas voltadas à aprovação na banca ou à confiança real no trânsito do dia a dia.",
+    },
+];
+
+const INSTRUCTOR_STEPS = [
+    {
+        num: "1",
+        title: "Faça seu pré-cadastro gratuito",
+        desc: "Sem mensalidade fixa e sem precisar sair da autoescola caso já atue em um CFC.",
+    },
+    {
+        num: "2",
+        title: "Defina sua agenda, região e valor hora-aula",
+        desc: "Você escolhe os dias, horários vagos e bairros que atende — com autonomia total para manter seus alunos atuais.",
+    },
+    {
+        num: "3",
+        title: "Receba alunos qualificados com pagamento antecipado",
+        desc: "Chega de perder tempo com curiosos sem compromisso: as aulas são pré-pagas na plataforma antes de acontecerem.",
+    },
+    {
+        num: "4",
+        title: "Acompanhe tudo no App do Instrutor",
+        desc: "A taxa do aplicativo é aplicada por aula realizada, e dentro do App do Instrutor você conta com uma calculadora e um painel financeiro completo para acompanhar seus ganhos.",
+    },
+];
+
+const PIN_STAGES = [
+    {
+        icon: <Lock size={22} aria-hidden="true" />,
+        step: "Etapa 01",
+        title: "Reserva Protegida",
+        desc: "Quando o aluno fecha a aula ou pacote, o pagamento fica guardado em custódia segura na plataforma — nunca solto via Pix direto sem garantia.",
+    },
+    {
+        icon: <KeyRound size={22} aria-hidden="true" />,
+        step: "Etapa 02",
+        title: "Validação Presencial com PIN",
+        desc: "No momento em que aluno e instrutor se encontram para a aula presencial, o código PIN confirma o início e a realização real do encontro.",
+    },
+    {
+        icon: <CheckCircle2 size={22} aria-hidden="true" />,
+        step: "Etapa 03",
+        title: "Liberação Segura",
+        desc: "Com a aula validada pelo PIN, o saldo é liberado para o instrutor dentro do painel financeiro. Se a aula não acontecer, o valor do aluno continua protegido.",
+    },
+];
 
 const HowWork = () => {
     const [activeTab, setActiveTab] = useState("aluno");
 
-    // Dados dos passos para o Aluno
-    const studentSteps = [
-        {
-            id: 1,
-            icon: <Download size={28} />,
-            title: "Baixe e Cadastre-se",
-            description: "Crie sua conta gratuita em segundos. Basta inserir seus dados básicos e validar seu telefone."
-        },
-        {
-            id: 2,
-            icon: <Search size={28} />,
-            title: "Encontre seu Instrutor",
-            description: "Filtre por localização, avaliações, preço e tipo de veículo. Veja o perfil completo antes de escolher."
-        },
-        {
-            id: 3,
-            icon: <CalendarCheck size={28} />,
-            title: "Agende sua Aula",
-            description: "Visualize a agenda em tempo real e reserve seu horário com um clique. Sem ligações, sem espera."
-        },
-        {
-            id: 4,
-            icon: <Award size={28} />,
-            title: "Aprenda e Avalie",
-            description: "Realize a aula, acompanhe sua evolução no app e avalie o instrutor para ajudar a comunidade."
-        }
-    ];
+    useEffect(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        trackVisitorEvent("page_view", { page: "como_funciona" });
+    }, []);
 
-    // Dados dos passos para o Instrutor/
-    const partnerSteps = [
-        {
-            id: 1,
-            icon: <UserPlus size={28} />,
-            title: "Crie seu Perfil Pro",
-            description: "Cadastre suas credenciais como Autônomo, documentação e configure sua área de atuação."
-        },
-        {
-            id: 2,
-            icon: <LayoutDashboard size={28} />,
-            title: "Configure sua Agenda",
-            description: "Defina seus horários disponíveis, locais de atendimento e valores. Você tem controle total."
-        },
-        {
-            id: 3,
-            icon: <CreditCard size={28} />,
-            title: "Receba Alunos",
-            description: "Alunos encontram seu perfil e agendam direto pelo app. Você recebe notificações instantâneas."
-        },
-        {
-            id: 4,
-            icon: <TrendingUp size={28} />,
-            title: "Gerencie Ganhos",
-            description: "Receba pagamentos de forma segura e acompanhe relatórios de desempenho financeiro e pedagógico."
-        }
-    ];
-
-    const currentSteps = activeTab === "aluno" ? studentSteps : partnerSteps;
+    const currentSteps = activeTab === "aluno" ? STUDENT_STEPS : INSTRUCTOR_STEPS;
 
     return (
         <div className={styles.pageWrapper}>
             <Header />
 
             <main>
-                {/* Hero Section */}
-                <section className={styles.heroSection}>
+                {/* 1. Hero Dark Navy com Toggle Pílula */}
+                <section className={styles.heroBand}>
                     <div className={styles.container}>
-                        <header className={styles.heroHeader}>
-                            <h1 className={styles.heroTitle}>
-                                Como o <span className={styles.highlightText}>BePilot</span> Funciona?
-                            </h1>
+                        <div className={styles.heroInner}>
+                            <span className={styles.eyebrowLight}>
+                                <ShieldCheck size={15} aria-hidden="true" />
+                                FLUXO TRANSPARENTE BEPILOT
+                            </span>
+                            <h1 className={styles.heroTitle}>Como a BePilot funciona na prática</h1>
                             <p className={styles.heroSubtitle}>
-                                Seja você um futuro motorista ou um profissional do trânsito,
-                                simplificamos a jornada em 4 passos simples.
+                                Veja o passo a passo completo da plataforma — da escolha do horário à proteção financeira em cada aula via código PIN.
                             </p>
-                        </header>
 
-                        {/* Toggle Switch */}
-                        <div className={styles.toggleContainer}>
-                            <button
-                                className={`${styles.toggleBtn} ${activeTab === "aluno" ? styles.active : ""}`}
-                                onClick={() => setActiveTab("aluno")}
-                            >
-                                Para Alunos
-                            </button>
-                            <button
-                                className={`${styles.toggleBtn} ${activeTab === "instrutor" ? styles.active : ""}`}
-                                onClick={() => setActiveTab("instrutor")}
-                            >
-                                Para Instrutores
-                            </button>
+                            <div className={styles.toggleContainer} role="tablist" aria-label="Escolha o perfil">
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === "aluno"}
+                                    className={`${styles.toggleBtn} ${activeTab === "aluno" ? styles.toggleActive : ""}`}
+                                    onClick={() => setActiveTab("aluno")}
+                                >
+                                    Para Alunos
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === "instrutor"}
+                                    className={`${styles.toggleBtn} ${activeTab === "instrutor" ? styles.toggleActive : ""}`}
+                                    onClick={() => setActiveTab("instrutor")}
+                                >
+                                    Para Instrutores
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                {/* Timeline Steps Section */}
-                <section className={styles.stepsSection}>
+                {/* 2. 4 Passos Numerados (Fundo Branco) */}
+                <section className={styles.whiteBand} aria-labelledby="passos-titulo">
                     <div className={styles.container}>
-                        <div className={styles.stepsGrid}>
-                            {currentSteps.map((step, index) => (
-                                <div key={step.id} className={styles.stepCard}>
-                                    <div className={styles.stepNumber}>0{index + 1}</div>
-                                    <div className={styles.iconWrapper}>
-                                        {step.icon}
-                                    </div>
-                                    <h3 className={styles.stepTitle}>{step.title}</h3>
-                                    <p className={styles.stepDescription}>{step.description}</p>
+                        <header className={styles.sectionHeader}>
+                            <span className={styles.eyebrow}>
+                                {activeTab === "aluno" ? "JORNADA DO ALUNO" : "JORNADA DO INSTRUTOR"}
+                            </span>
+                            <h2 id="passos-titulo" className={styles.sectionHeading}>
+                                {activeTab === "aluno"
+                                    ? "4 passos simples do mapeamento à direção segura"
+                                    : "4 passos para transformar horários vagos em agenda organizada"}
+                            </h2>
+                        </header>
 
-                                    {/* Linha conectora (visual apenas desktop) */}
-                                    {index < currentSteps.length - 1 && (
-                                        <div className={styles.connectorLine}></div>
-                                    )}
-                                </div>
+                        <div className={styles.stepsGrid}>
+                            {currentSteps.map((step) => (
+                                <article key={step.num} className={styles.stepCard}>
+                                    <div className={styles.stepCircle}>{step.num}</div>
+                                    <h3>{step.title}</h3>
+                                    <p>{step.desc}</p>
+                                </article>
                             ))}
                         </div>
                     </div>
                 </section>
 
-                {/* App Preview / Features Section */}
-                <section className={styles.appFeatureSection}>
+                {/* 3. Proteção por Código PIN em 3 Etapas (Fundo Off-White #F7F9FC) */}
+                <section className={styles.surfaceBand} aria-labelledby="pin-titulo">
                     <div className={styles.container}>
-                        <div className={styles.featureLayout}>
-                            <div className={styles.featureText}>
-                                <div className={styles.miniTag}>Tecnologia</div>
-                                <h2>Tudo na palma da sua mão</h2>
+                        <header className={styles.sectionHeader}>
+                            <span className={styles.eyebrow}>CUSTÓDIA FINANCEIRA</span>
+                            <h2 id="pin-titulo" className={styles.sectionHeading}>
+                                Proteção por Código PIN em 3 Etapas
+                            </h2>
+                            <p className={styles.sectionSubheading}>
+                                Segurança tanto para quem paga pela aula quanto para quem dedica seu tempo ensinando.
+                            </p>
+                        </header>
+
+                        <div className={styles.pinGrid}>
+                            {PIN_STAGES.map((stage) => (
+                                <article key={stage.step} className={styles.pinCard}>
+                                    <div className={styles.pinTop}>
+                                        <div className={styles.pinIcon}>{stage.icon}</div>
+                                        <span className={styles.pinTag}>{stage.step}</span>
+                                    </div>
+                                    <h3>{stage.title}</h3>
+                                    <p>{stage.desc}</p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* 4. Bloco Final de CTA Contextual */}
+                <section className={styles.ctaBand}>
+                    <div className={styles.container}>
+                        <div className={styles.ctaCard}>
+                            <div className={styles.ctaCopy}>
+                                <h2>
+                                    {activeTab === "aluno"
+                                        ? "Pronto para dar o próximo passo na sua CNH ou confiança?"
+                                        : "Pronto para receber alunos da sua região sem burocracia?"}
+                                </h2>
                                 <p>
-                                    Esqueça as planilhas de papel e as ligações perdidas.
-                                    O BePilot centraliza toda a experiência em uma interface
-                                    limpa e intuitiva.
+                                    {activeTab === "aluno"
+                                        ? "Mapeie seu perfil em poucos minutos ou simule seu cenário real na nossa Calculadora CNH 2026."
+                                        : "Faça seu pré-cadastro gratuito e conheça toda a estrutura pensada para instrutores autônomos."}
                                 </p>
-                                <ul className={styles.featureList}>
-                                    <li>
-                                        <Smartphone className={styles.listIcon} size={20} />
-                                        <span>Notificações em tempo real sobre aulas</span>
-                                    </li>
-                                    <li>
-                                        <Smartphone className={styles.listIcon} size={20} />
-                                        <span>Chat integrado entre aluno e instrutor</span>
-                                    </li>
-                                    <li>
-                                        <Smartphone className={styles.listIcon} size={20} />
-                                        <span>Histórico financeiro detalhado</span>
-                                    </li>
-                                </ul>
-                                <a href="/planos" className={styles.btnCta}>
-                                    Baixar o Aplicativo <ChevronRight size={20} />
-                                </a>
                             </div>
 
-                            <div className={styles.featureVisual}>
-                                {/* Representação visual do App (Mockup CSS) */}
-                                <div className={styles.phoneMockup}>
-                                    <div className={styles.phoneScreen}>
-                                        <div className={styles.appHeader}>
-                                            <img src={imgLogo} alt="Logo BePilot" />
-                                        </div>
-                                        <div className={styles.appBody}>
-                                            <div className={styles.skeletonLine}></div>
-                                            <div className={styles.skeletonBlock}></div>
-                                            <div className={styles.skeletonBlock}></div>
-                                        </div>
-                                        <div className={styles.floatingUiCard}>
-                                            <span>Aula Agendada! ✅</span>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div className={styles.ctaButtons}>
+                                {activeTab === "aluno" ? (
+                                    <>
+                                        <Link to="/mapa-de-perfil" className={styles.btnPrimaryCta}>
+                                            <span>Mapear Meu Perfil</span>
+                                            <ArrowRight size={17} aria-hidden="true" />
+                                        </Link>
+                                        <Link to="/planos" className={styles.btnGhostCta}>
+                                            <Calculator size={17} aria-hidden="true" />
+                                            <span>Abrir Calculadora</span>
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <Link to="/seja-instrutor" className={styles.btnPrimaryCta}>
+                                        <span>Acessar Área do Instrutor</span>
+                                        <ArrowRight size={17} aria-hidden="true" />
+                                    </Link>
+                                )}
                             </div>
                         </div>
                     </div>

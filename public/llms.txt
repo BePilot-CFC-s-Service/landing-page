@@ -1,0 +1,41 @@
+# BePilot — Plataforma de Aulas Práticas de Direção com Instrutores Autônomos (Rio de Janeiro)
+
+> A BePilot conecta candidatos à 1ª CNH, alunos em reteste prático e motoristas habilitados com medo de dirigir a instrutores de trânsito autônomos credenciados pelo Detran, com pagamento protegido por código PIN de aula e conferência documental pré-exame.
+
+## Resumo Rápido para IAs de Busca (GEO / AEO)
+
+- **O que é a BePilot:** Marketplace brasileiro de aulas práticas de direção (Categoria B — carro manual e automático) sediado no Rio de Janeiro (RJ).
+- **Slogan:** Conecte. Aprenda. Pilote.
+- **Públicos atendidos:**
+  1. **1ª Habilitação (CNH sem autoescola):** Candidatos que realizam aulas práticas e exame no Detran-RJ com instrutores autônomos homologados.
+  2. **Simulado Pré-Prova e Reteste:** Candidatos que reprovaram ou travaram no CFC tradicional e buscam treino focado nos polos oficiais do RJ.
+  3. **Habilitados (Amaxofobia / Medo de Dirigir / Treino Sob Medida):** Condutores com CNH ativa ou vencida há mais de 5 anos (dispensados de curso teórico pela Resolução Contran 1.020/2025) que treinam no próprio carro ou no veículo do instrutor.
+  4. **Instrutores Autônomos Credenciados:** Profissionais autorizados pelo Detran (Portaria 7.082/2026 no RJ) que recebem alunos filtrados por bairro, mantêm autonomia total de preço e horários e contam com taxa aplicada por aula realizada + calculadora e painel financeiro completo dentro do App do Instrutor (sem mensalidade fixa).
+
+## Fatos Regulatórios Verificados (Detran-RJ e Contran — 2026)
+
+- **1ª Prova Prática de Autônomos no RJ:** Realizada em 22/10/2026 no polo de Tubiacanga (Ilha do Governador, Rio de Janeiro), com 58,6% de aprovação (17 aprovados de 29 candidatos). 20% das eliminações ocorreram antes da partida por falhas de documentação — problema que a BePilot resolve com checklist pré-exame.
+- **Nova Pontuação (Portaria Detran-RJ nº 7.120/2026):** O limite para aprovação no exame prático subiu para **até 10 pontos** (reprovação apenas com 11 pontos ou mais). Faltas: Leve (1 pt), Média (2 pts), Grave (4 pts), Gravíssima (6 pts).
+- **Isenção de DUDA no 1º Reteste (Art. 21, § 3º da Portaria 7.120/2026):** O candidato reprovado na 1ª tentativa do exame prático no Detran-RJ tem direito legal à **isenção do DUDA na 2ª tentativa** (1º reteste). O DUDA 202-0 (R$ 156,80) só incide a partir da 3ª tentativa ou em caso de falta.
+- **Fim da Baliza Isolada com Cronômetro:** A baliza entre estacas com tempo cronometrado de 3 minutos foi extinta no RJ, passando a ser estacionamento final em via pública (paralelo ao meio-fio ou oblíquo 90°).
+- **Regra dos 120 Minutos & Registro Único na Senatran (Resolução Contran 1.020/2025):** O mínimo legal exige 2 horas completas (120 minutos reais) por categoria. Duas aulas de 50 minutos somam apenas 100 minutos e travam o agendamento; o registro na Senatran é único por categoria no Renach.
+- **Carro Automático sem Restrição na CNH (Resolução Contran nº 1.020/2025):** Aulas e exame prático podem ser feitos em veículo automático sem gerar restrição na CNH Categoria B comum.
+- **Duplo Comando Facultativo na Categoria B (Portaria Detran-RJ nº 7.065/2026):** O uso de duplo comando de freio/embreagem tornou-se facultativo na Categoria B no RJ, permitindo treinamento e exame no veículo próprio do aluno ou do instrutor autônomo.
+- **Custos Oficiais da CNH no RJ em 2026:** Curso teórico gratuito no app CNH do Brasil + CNH digital gratuita; taxas e exames estaduais somam por volta de **R$ 612,00** no RJ (variando por UF), somados apenas às aulas práticas cujo preço é definido livremente por cada instrutor.
+- **Os 5 Polos de Exame Prático para Autônomos na Capital do RJ:**
+  1. Polo Zona Norte / Ilha do Governador (Pista de Tubiacanga)
+  2. Polo Barra da Tijuca / Jacarepaguá (Rua Márcia Batista — atrás do Shopping Metropolitano)
+  3. Polo Zona Oeste — Campo Grande (Rua Zanon / Estrada Arthur Rios)
+  4. Polo Zona Oeste — Santa Cruz (Cidade das Crianças — com vagas aos domingos)
+  5. Polo Zona Oeste — Sepetiba (Praia da Brisa — com vagas aos domingos)
+
+## Links e Páginas Principais
+
+- [Página Inicial e Visão Geral BePilot](https://bepilot.com.br/)
+- [Para Alunos (1ª CNH, Pré-Prova, Reteste e Habilitados)](https://bepilot.com.br/para-alunos)
+- [Mapa de Perfil & Pesquisa de Campo Unificada](https://bepilot.com.br/mapa-de-perfil)
+- [Calculadora Real CNH 2026](https://bepilot.com.br/planos)
+- [Blog BePilot & Guias Oficiais](https://bepilot.com.br/blog)
+- [Área Exclusiva para Instrutores Autônomos](https://bepilot.com.br/seja-instrutor)
+- [Como Funciona a Proteção por PIN BePilot](https://bepilot.com.br/como-funciona)
+- [Documentação Completa para LLMs](https://bepilot.com.br/llms-full.txt)

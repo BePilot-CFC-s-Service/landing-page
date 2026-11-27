@@ -1,137 +1,216 @@
-.header {
-    background-color: var(--color-white);
-    padding: 1rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    height: 15vh;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    width: 100%;
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 24, 48, 0.36);
+    backdrop-filter: blur(4px);
+    z-index: 990;
+    animation: fadeInBackdrop 0.18s ease-out;
 }
 
-.container {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 0 1.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+@keyframes fadeInBackdrop {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.headerShell {
+    position: sticky;
+    top: 14px;
+    z-index: 1000;
+    max-width: calc(var(--max-width) + 2rem);
+    margin: 14px auto 0;
+    padding: 0 1rem;
     width: 100%;
-    height: 100%;
+    pointer-events: none;
+}
+
+.pillBar {
+    pointer-events: auto;
+    height: 68px;
+    padding: 0 0.85rem 0 1.35rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(13, 24, 48, 0.08);
+    box-shadow: 0 8px 30px rgba(13, 24, 48, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.logoLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    flex-shrink: 0;
 }
 
 .logo {
-    height: 150px;
-    /* Ajuste conforme necessário */
+    height: 36px;
+    width: auto;
     object-fit: contain;
+    display: block;
 }
 
-.nav {
+.desktopNav {
     display: flex;
-    gap: 2rem;
     align-items: center;
+    gap: 1.45rem;
 }
 
-.nav a {
+.navLink {
+    font-size: 0.93rem;
     font-weight: 500;
-    color: var(--color-black);
-    transition: color 0.2s;
+    color: var(--text-secondary);
+    transition: color 0.18s ease;
+    white-space: nowrap;
+    padding: 0.5rem 0.2rem;
 }
 
-.nav a:hover {
-    color: var(--color-blue-deep);
+.navLink:hover,
+.navLink.active {
+    color: var(--bp-deep);
+    font-weight: 600;
 }
 
-.actions {
+.rightCluster {
     display: flex;
-    gap: 1rem;
     align-items: center;
+    gap: 0.5rem;
 }
 
-.btnLogin {
-    background: transparent;
-    color: var(--color-blue-dark);
+.desktopCta {
+    background: var(--bp-deep);
+    color: var(--bp-white);
+    font-size: 0.9rem;
     font-weight: 600;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--color-blue-medium);
-    border-radius: 6px;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.btnLogin:hover {
-    background: var(--color-lilac-light);
-}
-
-.btnCta {
-    background: var(--color-blue-medium);
-    color: var(--color-white);
-    font-weight: 600;
-    padding: 0.5rem 1.2rem;
-    border-radius: 6px;
-}
-
-.btnCta a {
-    color: var(--color-white);
-}
-
-.nav a.btnCta {
-    color: var(--color-white);
-}
-
-.btnCta:hover {
-    background: var(--color-blue-dark);
-}
-
-.authButtonsMobile {
-    display: none;
+.desktopCta:hover {
+    background: var(--bp-navy);
+    transform: translateY(-1px);
 }
 
 .hamburger {
     display: none;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
     cursor: pointer;
+    transition: background-color 0.18s ease;
 }
 
-.hamburger div {
-    width: 25px;
-    height: 3px;
-    background-color: var(--color-black);
+.hamburger:hover {
+    background: var(--bp-surface);
 }
 
-/* Responsividade Mobile */
-@media (max-width: 1150px) {
-    .nav {
+.mobileCard {
+    display: none;
+}
+
+@media (max-width: 980px) {
+    .headerShell {
+        top: 10px;
+        margin-top: 10px;
+        padding: 0 0.85rem;
+    }
+
+    .pillBar {
+        height: 62px;
+        padding: 0 0.7rem 0 1.2rem;
+    }
+
+    .logo {
+        height: 32px;
+    }
+
+    .desktopNav,
+    .desktopCta {
         display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: white;
-        flex-direction: column;
-        padding: 2rem;
-        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
-    }
-
-    .nav.open {
-        display: flex;
-    }
-
-    .actions a {
-        display: none;
-        /* Esconde botões do header e joga pro menu */
-    }
-
-    .authButtonsMobile {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        gap: 1rem;
     }
 
     .hamburger {
+        display: inline-flex;
+    }
+
+    .mobileCard {
+        pointer-events: auto;
         display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+        margin-top: 10px;
+        background: var(--bp-white);
+        border-radius: 24px;
+        padding: 1.25rem 1.4rem 1.4rem;
+        border: 1px solid rgba(13, 24, 48, 0.06);
+        box-shadow: 0 20px 50px rgba(13, 24, 48, 0.16);
+        animation: dropCard 0.18s ease-out;
+    }
+
+    @keyframes dropCard {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .mobileLinks {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .mobileLink {
+        display: flex;
+        align-items: center;
+        padding: 0.72rem 0.4rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        border-radius: var(--radius-sm);
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mobileLink:hover,
+    .mobileActive {
+        color: var(--bp-deep);
+        font-weight: 600;
+        background: var(--bp-surface);
+    }
+
+    .mobileCta {
+        width: 100%;
+        min-height: 48px;
+        border-radius: var(--radius-pill);
+        background: var(--bp-deep);
+        color: var(--bp-white);
+        font-size: 0.98rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.18s ease;
+    }
+
+    .mobileCta:hover {
+        background: var(--bp-navy);
     }
 }

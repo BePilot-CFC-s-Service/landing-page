@@ -1,9 +1,7 @@
 .hero {
-    padding: 4rem 0;
-    background: linear-gradient(135deg, #FFFFFF 0%, var(--color-lilac-light) 100%);
-    min-height: 80vh;
-    display: flex;
-    align-items: center;
+    background: var(--bp-white);
+    padding: clamp(2.5rem, 5vw, 4rem) 0 var(--section-py);
+    overflow: hidden;
 }
 
 .container {
@@ -11,102 +9,323 @@
     margin: 0 auto;
     padding: 0 1.5rem;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
     align-items: center;
 }
 
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--bp-lightest);
+    color: var(--bp-deep);
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
 .title {
-    font-size: 3.5rem;
-    color: var(--color-blue-dark);
-    margin-bottom: 1.5rem;
+    font-size: clamp(2.15rem, 4.2vw, 3.25rem);
+    line-height: 1.12;
+    color: var(--bp-navy);
+    letter-spacing: -0.03em;
 }
 
 .highlight {
-    color: var(--color-blue-medium);
+    color: var(--bp-deep);
 }
 
 .description {
-    font-size: 1.1rem;
-    color: #555;
-    margin-bottom: 2rem;
-    max-width: 500px;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 540px;
 }
 
-.buttonGroup {
+.quickWidget {
+    background: var(--bp-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
     display: flex;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.roleTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.roleTab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.roleTab:hover {
+    background: var(--bp-white);
+    color: var(--bp-navy);
+}
+
+.roleTabActive {
+    background: var(--bp-white);
+    color: var(--bp-deep);
+    border-color: var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+}
+
+.inputRow {
+    display: flex;
+    gap: 0.65rem;
+}
+
+.inputField {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--bp-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0 0.95rem;
+    min-height: 50px;
+    transition: border-color 0.16s ease;
+}
+
+.inputField:focus-within {
+    border-color: var(--bp-deep);
+}
+
+.inputIcon {
+    color: var(--bp-deep);
+    flex-shrink: 0;
+}
+
+.inputField input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background: transparent;
 }
 
 .btnPrimary {
-    background-color: var(--color-blue-dark);
-    color: var(--color-white);
-    padding: 1rem 2rem;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 1rem;
+    background: var(--bp-deep);
+    color: var(--bp-white);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0 1.4rem;
+    min-height: 50px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, transform 0.15s ease;
 }
 
 .btnPrimary:hover {
-    background-color: var(--color-blue-deep);
-    transform: translateY(-2px);
+    background: var(--bp-navy);
+    transform: translateY(-1px);
 }
 
-.btnSecondary {
-    background-color: transparent;
-    color: var(--color-blue-deep);
-    border: 2px solid var(--color-blue-deep);
-    padding: 1rem 2rem;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 1rem;
+.trustChecks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.5rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 500;
 }
 
-.btnSecondary:hover {
-    background-color: var(--color-lilac-light);
+.trustChecks span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
-.heroImg {
+.trustChecks svg {
+    color: var(--success);
+}
+
+/* Mockup Limpo Estilo App */
+.visualColumn {
+    display: flex;
+    justify-content: center;
+}
+
+.phoneFrame {
     width: 100%;
-    max-width: 600px;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(50, 68, 136, 0.2);
+    max-width: 400px;
+    background: var(--bp-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 30px;
+    padding: 1.35rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
 }
 
-@media (max-width: 1150px) {
+.phoneTopBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.shieldPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: var(--success-bg);
+    color: var(--success);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+}
+
+.appBrand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--bp-deep);
+}
+
+.appGreeting {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.greetingSub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.appGreeting strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--bp-navy);
+}
+
+.appPills {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.appOptionBtn {
+    width: 100%;
+    padding: 0.72rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bp-white);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.appOptionBtn:hover {
+    border-color: var(--bp-light);
+}
+
+.appOptionActive {
+    background: var(--bp-lightest);
+    border-color: var(--bp-deep);
+    color: var(--bp-deep);
+}
+
+.guaranteeCard {
+    background: var(--bp-white);
+    border-radius: 20px;
+    padding: 1.25rem;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.guaranteeCard h3 {
+    font-size: 0.98rem;
+    color: var(--bp-navy);
+}
+
+.guaranteeList {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.guaranteeList li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.checkBadge {
+    color: var(--success);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.warningNote {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    background: var(--bp-surface);
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-sm);
+}
+
+@media (max-width: 960px) {
     .container {
         grid-template-columns: 1fr;
-        text-align: left;
     }
 
-    .description {
-        margin: 0 auto 2rem auto;
-    }
-
-    .buttonGroup {
-        justify-content: center;
-    }
-
-    .title {
-        font-size: 2.5rem;
+    .phoneFrame {
+        max-width: 440px;
     }
 }
 
-/* Adicione ao final do seu Hero.module.css existente */
+@media (max-width: 640px) {
+    .inputRow {
+        flex-direction: column;
+    }
 
-.ctaNote {
-    margin-top: 1.5rem;
-    font-size: 0.9rem;
-    color: var(--color-blue-deep);
-}
-
-.ctaLink {
-    color: var(--color-blue-medium);
-    font-weight: 600;
-    text-decoration: underline;
-    transition: color 0.2s;
-}
-
-.ctaLink:hover {
-    color: var(--color-blue-dark);
+    .btnPrimary {
+        width: 100%;
+    }
 }

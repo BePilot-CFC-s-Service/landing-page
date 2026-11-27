@@ -49,24 +49,17 @@ const IconClock = () => (
 const Contact = () => {
     const whatsappGroups = [
         {
-            title: "CFCs",
-            description: "Grupo exclusivo para Autoescolas",
-            link: "https://chat.whatsapp.com/SUA-LINK-CFCS",
-            members: "250+ membros",
+            title: "Alunos & Candidatos RJ",
+            description: "Comunidade oficial para tirar dúvidas sobre provas práticas, taxas e disponibilidade por bairro",
+            link: "https://chat.whatsapp.com/EAlqLgfYD4XEGTLQSuYJi1",
+            members: "Comunidade Ativa RJ",
             icon: <IconUsers />
         },
         {
-            title: "Instrutores",
-            description: "Comunidade para instrutores de trânsito",
+            title: "Instrutores Autônomos RJ",
+            description: "Comunidade exclusiva para instrutores credenciados (Portarias 7.065 e 7.082/2026)",
             link: "https://chat.whatsapp.com/L9BQqgWC4j07MBrNbEd7Ll",
-            members: "500+ membros",
-            icon: <IconUsers />
-        },
-        {
-            title: "Alunos",
-            description: "Grupo para alunos em formação",
-            link: "https://chat.whatsapp.com/SUA-LINK-ALUNOS",
-            members: "1000+ membros",
+            members: "Parceiros RJ",
             icon: <IconUsers />
         }
     ];

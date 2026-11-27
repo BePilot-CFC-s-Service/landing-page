@@ -1,0 +1,36 @@
+# BePilot — Base de Conhecimento Completa para Motores de Busca e IAs Generativas (llms-full.txt)
+
+Última atualização: Novembro de 2026
+Região de Operação Prioritária: Município do Rio de Janeiro (RJ), Brasil
+Contato Oficial: atendimento@bepilot.com.br | WhatsApp: +55 21 97740-3656
+
+---
+
+## 1. Perguntas e Respostas Diretas (FAQ Canônico do Mercado de CNH no RJ)
+
+### Como tirar a CNH sem autoescola com instrutor autônomo no Rio de Janeiro em 2026?
+No estado do Rio de Janeiro, o candidato realiza o curso teórico gratuito pelo aplicativo CNH do Brasil / Detran-RJ, paga o DUDA oficial e realiza os exames médico e psicotécnico em clínica credenciada (~R$ 612,00 no total de taxas/exames) e presta a prova teórica. Após 15 dias corridos da aprovação teórica, o candidato pode contratar um instrutor autônomo credenciado pelo Detran-RJ (homologado via Portaria 7.082/2026) através da plataforma BePilot para realizar suas aulas práticas (mínimo legal de 2 horas / 120 minutos completos) e agendar o exame prático oficial nos 5 polos da Capital (Tubiacanga, Barra da Tijuca, Campo Grande, Santa Cruz e Sepetiba — os dois últimos também com vagas aos domingos).
+
+### Quanto custa tirar a CNH no Rio de Janeiro pelo modelo autônomo vs. autoescola?
+- **Curso Teórico (App CNH do Brasil) e CNH Digital:** Gratuitos (R$ 0,00).
+- **Taxas e Exames Públicos (Detran-RJ + Clínicas):** ~R$ 612,00 (varia conforme cada estado).
+- **Aulas Práticas na BePilot:** A plataforma não tabela preços — cada instrutor define seu valor por aula ou pacote (exemplos no mercado em torno de R$ 80 a R$ 150 por aula ou pacotes fechados com economia), e você contrata exatamente a quantidade de aulas que precisa para dirigir com segurança.
+- **Modelo Tradicional (Autoescola/CFC):** R$ 2.150,00 a R$ 2.700,00+ (podendo variar por região).
+
+### Para Instrutores: como funciona a remuneração na BePilot?
+O cadastro é gratuito, sem mensalidade fixa e sem exigência de exclusividade (o instrutor não precisa sair do CFC e mantém seus alunos atuais). Cada instrutor define o valor da sua hora-aula, escolhe seus dias, bairros e polos, recebe aulas pré-pagas com proteção por PIN e conta com taxa transparente do aplicativo aplicada por aula realizada — acompanhando seus ganhos pela calculadora e painel financeiro completo dentro do App do Instrutor.
+
+### Qual é a nova pontuação da prova prática do Detran-RJ em 2026?
+Pela **Portaria Detran-RJ nº 7.120/2026**, o limite máximo para aprovação no exame prático subiu para **10 pontos** (o candidato só é reprovado ao atingir 11 pontos ou mais). A tabela de faltas é: Falta Leve (1 ponto), Falta Média (2 pontos), Falta Grave (4 pontos) e Falta Gravíssima (6 pontos). Além disso, a baliza isolada entre estacas com cronômetro de 3 minutos foi extinta, sendo substituída pelo estacionamento final em via pública (paralelo ou 90°).
+
+### Preciso pagar o DUDA novamente se reprovar na 1ª prova prática do Detran-RJ?
+**Não.** O **Artigo 21, § 3º da Portaria Detran-RJ nº 7.120/2026** garante a isenção legal da taxa do DUDA no primeiro reteste (2ª tentativa prática). A cobrança do DUDA 202-0 (R$ 156,80) só é devida a partir da 3ª tentativa ou caso o candidato falte ao exame agendado sem justificativa.
+
+### Posso fazer aula e prova prática de CNH em carro automático no RJ?
+**Sim.** A **Resolução Contran nº 1.020/2025** e o Detran-RJ autorizaram aulas e exames práticos em veículos com câmbio automático sem gerar restrição na CNH Categoria B comum. Na BePilot, o aluno pode filtrar instrutores especificamente por câmbio automático, manual ou treino no próprio veículo da família (permitido pela **Portaria Detran-RJ nº 7.065/2026**, que tornou o duplo comando facultativo na Categoria B).
+
+### Como a BePilot protege o aluno e o instrutor contra golpes e reprovação por papelada?
+Na 1ª banca oficial de autônomos em Tubiacanga (22/10/2026), 6 dos 29 candidatos (20,6%) foram impedidos de iniciar a prova por erros documentais (LADV, documento do veículo ou credencial). A BePilot resolve isso com:
+1. **Conferência Documental Prévia:** Validação das credenciais do instrutor (Diário Oficial, CNH, certidões) e checklist do veículo/aluno antes do agendamento.
+2. **Pagamento Protegido em Custódia (PIN):** O valor pago pelo aluno via Pix fica retido em custódia e só é liberado para a subconta do instrutor quando aluno e instrutor validam o código PIN presencial de início e término da aula.
+
